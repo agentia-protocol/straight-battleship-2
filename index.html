@@ -65,7 +65,72 @@ function draw(){
   drawGrid(RIGHT_X,TOP,'ENEMY');
 }
 
+// Theo: ships come from a fixed list, one per line of the fleet.
+var SHIPS=[5,4,3,3,2];
+
+// Theo: a 10 by 10 board of zeros. A ship writes its number into the cells it covers.
+function emptyBoard(){
+  var b=[];
+  for(var r=0;r<10;r++){
+    var row=[];
+    for(var c=0;c<10;c++){
+      row.push(0);
+    }
+    b.push(row);
+  }
+  return b;
+}
+
+// Theo: true if the ship fits from (r,c) without touching a cell already taken.
+function fits(board,r,c,len,horiz){
+  for(var k=0;k<len;k++){
+    var rr=r+(horiz?0:k);
+    var cc=c+(horiz?k:0);
+    if(board[rr][cc]!==0){
+      return false;
+    }
+  }
+  return true;
+}
+
+// Theo: pick a random spot and direction, try again until it fits. Same rules for both sides.
+function placeFleet(board){
+  for(var i=0;i<SHIPS.length;i++){
+    var len=SHIPS[i];
+    var placed=false;
+    while(!placed){
+      var horiz=Math.random()<0.5;
+      var c=Math.floor(Math.random()*(horiz?10-len+1:10));
+      var r=Math.floor(Math.random()*(horiz?10:10-len+1));
+      if(fits(board,r,c,len,horiz)){
+        for(var k=0;k<len;k++){
+          board[r+(horiz?0:k)][c+(horiz?k:0)]=i+1;
+        }
+        placed=true;
+      }
+    }
+  }
+}
+
+// Theo: the enemy fleet stays hidden. Only ours is drawn.
+function drawShips(board,x,y){
+  g.fillStyle='#888';
+  for(var r=0;r<10;r++){
+    for(var c=0;c<10;c++){
+      if(board[r][c]!==0){
+        g.fillRect(x+c*CELL+1,y+r*CELL+1,CELL-2,CELL-2);
+      }
+    }
+  }
+}
+
+var yourBoard=emptyBoard();
+var enemyBoard=emptyBoard();
+placeFleet(yourBoard);
+placeFleet(enemyBoard);
+
 draw();
+drawShips(yourBoard,LEFT_X,TOP);
 </script>
 </body>
 </html>
