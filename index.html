@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<title>Straight Battleship</title>
+<style>
+html,body{margin:0;height:100%;background:#000}
+body{display:flex;align-items:center;justify-content:center}
+/* Theo: the canvas is 320 by 240 and CSS blows it up. Pixels stay square. */
+canvas{width:960px;height:720px;image-rendering:pixelated;background:#000}
+</style>
+</head>
+<body>
+<canvas id='c' width='320' height='240'></canvas>
+<script>
+// Theo: two 10 by 10 grids, drawn small. Nothing else yet.
+var cv=document.getElementById('c');
+var g=cv.getContext('2d');
+var CELL=11;
+var TOP=34;
+var LEFT_X=14;
+var RIGHT_X=196;
+var COLS='ABCDEFGHIJ';
+
+function drawGrid(x,y,title){
+  // water
+  g.fillStyle='#013';
+  g.fillRect(x,y,CELL*10,CELL*10);
+  // lines
+  g.strokeStyle='#4af';
+  g.lineWidth=1;
+  for(var i=0;i<=10;i++){
+    g.beginPath();
+    g.moveTo(x+i*CELL+0.5,y);
+    g.lineTo(x+i*CELL+0.5,y+CELL*10);
+    g.moveTo(x,y+i*CELL+0.5);
+    g.lineTo(x+CELL*10,y+i*CELL+0.5);
+    g.stroke();
+  }
+  // column letters
+  g.fillStyle='#ff0';
+  g.font='7px monospace';
+  g.textAlign='center';
+  g.textBaseline='bottom';
+  for(var c=0;c<10;c++){
+    g.fillText(COLS.charAt(c),x+c*CELL+CELL/2,y-2);
+  }
+  // row numbers
+  g.textAlign='right';
+  g.textBaseline='middle';
+  for(var r=0;r<10;r++){
+    g.fillText(String(r+1),x-2,y+r*CELL+CELL/2);
+  }
+  // title
+  g.textAlign='left';
+  g.textBaseline='top';
+  g.fillStyle='#fff';
+  g.fillText(title,x,8);
+}
+
+function draw(){
+  g.fillStyle='#000';
+  g.fillRect(0,0,320,240);
+  drawGrid(LEFT_X,TOP,'YOU');
+  drawGrid(RIGHT_X,TOP,'ENEMY');
+}
+
+draw();
+</script>
+</body>
+</html>
