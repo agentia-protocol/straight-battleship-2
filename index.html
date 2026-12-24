@@ -129,8 +129,91 @@ var enemyBoard=emptyBoard();
 placeFleet(yourBoard);
 placeFleet(enemyBoard);
 
-draw();
-drawShips(yourBoard,LEFT_X,TOP);
+// Theo: 0 is untouched, 1 is a miss, 2 is a hit. Enemy ships stay hidden.
+var shots=emptyBoard();
+var msg='FIRE AT ENEMY WATERS.';
+var hitsLeft=17;
+
+function drawShots(){
+  for(var r=0;r<10;r++){
+    for(var c=0;c<10;c++){
+      var x=RIGHT_X+c*CELL;
+      var y=TOP+r*CELL;
+      if(shots[r][c]===1){
+        g.fillStyle='#fff';
+        g.fillRect(x+4,y+4,3,3);
+      }
+      if(shots[r][c]===2){
+        g.strokeStyle='#f44';
+        g.lineWidth=1;
+        g.beginPath();
+        g.moveTo(x+2.5,y+2.5);
+        g.lineTo(x+CELL-2.5,y+CELL-2.5);
+        g.moveTo(x+CELL-2.5,y+2.5);
+        g.lineTo(x+2.5,y+CELL-2.5);
+        g.stroke();
+      }
+    }
+  }
+}
+
+// Theo: a ship is sunk when every cell carrying its number has been hit.
+function isSunk(id){
+  for(var r=0;r<10;r++){
+    for(var c=0;c<10;c++){
+      if(enemyBoard[r][c]===id&&shots[r][c]!==2){
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+function fire(r,c){
+  var name=COLS.charAt(c)+(r+1);
+  if(shots[r][c]!==0){
+    msg='ALREADY FIRED AT '+name+'.';
+    return;
+  }
+  if(enemyBoard[r][c]!==0){
+    shots[r][c]=2;
+    hitsLeft--;
+    msg=isSunk(enemyBoard[r][c])?'HIT AT '+name+'. SHIP SUNK.':'HIT AT '+name+'.';
+  } else {
+    shots[r][c]=1;
+    msg='MISS AT '+name+'.';
+  }
+}
+
+function drawMsg(){
+  g.fillStyle='#fff';
+  g.font='7px monospace';
+  g.textAlign='left';
+  g.textBaseline='top';
+  g.fillText(msg,14,164);
+}
+
+function redraw(){
+  draw();
+  drawShips(yourBoard,LEFT_X,TOP);
+  drawShots();
+  drawMsg();
+}
+
+cv.addEventListener('click',function(e){
+  var box=cv.getBoundingClientRect();
+  var x=(e.clientX-box.left)*320/box.width;
+  var y=(e.clientY-box.top)*240/box.height;
+  var c=Math.floor((x-RIGHT_X)/CELL);
+  var r=Math.floor((y-TOP)/CELL);
+  if(x<RIGHT_X||c<0||c>9||r<0||r>9){
+    return;
+  }
+  fire(r,c);
+  redraw();
+});
+
+redraw();
 </script>
 </body>
 </html>
