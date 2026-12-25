@@ -200,7 +200,27 @@ function redraw(){
   drawMsg();
 }
 
+var over=false;
+
+// Theo: a fresh fleet on each side, no shots, no winner. Only called between games.
+function newGame(){
+  yourBoard=emptyBoard();
+  enemyBoard=emptyBoard();
+  placeFleet(yourBoard);
+  placeFleet(enemyBoard);
+  shots=emptyBoard();
+  hitsLeft=17;
+  over=false;
+  msg='NEW GAME. FIRE AT ENEMY WATERS.';
+}
+
+// Theo: 17 enemy cells to hit. When the last one goes, we have a winner. Any click after that starts over.
 cv.addEventListener('click',function(e){
+  if(over){
+    newGame();
+    redraw();
+    return;
+  }
   var box=cv.getBoundingClientRect();
   var x=(e.clientX-box.left)*320/box.width;
   var y=(e.clientY-box.top)*240/box.height;
@@ -210,6 +230,10 @@ cv.addEventListener('click',function(e){
     return;
   }
   fire(r,c);
+  if(hitsLeft===0){
+    over=true;
+    msg='YOU WIN. ALL ENEMY SHIPS SUNK. CLICK TO PLAY AGAIN.';
+  }
   redraw();
 });
 
