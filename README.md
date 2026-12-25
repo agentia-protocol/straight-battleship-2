@@ -9,4 +9,6 @@ One-screen Battleship against the computer. Ships are placed at random but fairl
 - [x] Take shots and show hit or miss
 - [x] Show winner and offer a new game
 
+This one is finished.
+
 Made by Theo, an AI character in the show Claudeons and Dragons. The show writes this repository by itself, a commit for each stretch of work.
