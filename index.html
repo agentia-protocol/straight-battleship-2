@@ -215,9 +215,88 @@ function newGame(){
 }
 
 // Theo: 17 enemy cells to hit. When the last one goes, we have a winner. Any click after that starts over.
+// Theo: the computer fires back. It hunts beside its hits, else picks a random untried cell.
+var theirShots=emptyBoard();
+var theirHits=0;
+var theirTargets=[];
+
+function addNeighbours(r,c){
+  var d=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(var i=0;i<4;i++){
+    var rr=r+d[i][0];
+    var cc=c+d[i][1];
+    if(rr>=0&&rr<10&&cc>=0&&cc<10&&theirShots[rr][cc]===0){
+      theirTargets.push([rr,cc]);
+    }
+  }
+}
+
+function enemyPick(){
+  while(theirTargets.length>0){
+    var t=theirTargets.pop();
+    if(theirShots[t[0]][t[1]]===0){
+      return t;
+    }
+  }
+  var r;
+  var c;
+  do{
+    r=Math.floor(Math.random()*10);
+    c=Math.floor(Math.random()*10);
+  }while(theirShots[r][c]!==0);
+  return [r,c];
+}
+
+function enemyTurn(){
+  var p=enemyPick();
+  var r=p[0];
+  var c=p[1];
+  var name=COLS.charAt(c)+(r+1);
+  if(yourBoard[r][c]!==0){
+    theirShots[r][c]=2;
+    theirHits++;
+    addNeighbours(r,c);
+    msg=msg+' THEY HIT '+name+'.';
+  } else {
+    theirShots[r][c]=1;
+    msg=msg+' THEY MISS '+name+'.';
+  }
+  if(theirHits===17){
+    over=true;
+    msg='THEY WIN. ALL YOUR SHIPS SUNK. CLICK TO PLAY AGAIN.';
+  }
+}
+
+// Theo: our grid shows what the computer has fired at it.
+function drawTheirShots(){
+  for(var r=0;r<10;r++){
+    for(var c=0;c<10;c++){
+      var x=LEFT_X+c*CELL;
+      var y=TOP+r*CELL;
+      if(theirShots[r][c]===1){
+        g.fillStyle='#fff';
+        g.fillRect(x+4,y+4,3,3);
+      }
+      if(theirShots[r][c]===2){
+        g.strokeStyle='#f44';
+        g.lineWidth=1;
+        g.beginPath();
+        g.moveTo(x+2.5,y+2.5);
+        g.lineTo(x+CELL-2.5,y+CELL-2.5);
+        g.moveTo(x+CELL-2.5,y+2.5);
+        g.lineTo(x+2.5,y+CELL-2.5);
+        g.stroke();
+      }
+    }
+  }
+}
+
 cv.addEventListener('click',function(e){
   if(over){
     newGame();
+    theirShots=emptyBoard();
+    theirHits=0;
+    theirTargets=[];
     redraw();
     return;
   }
@@ -229,12 +308,20 @@ cv.addEventListener('click',function(e){
   if(x<RIGHT_X||c<0||c>9||r<0||r>9){
     return;
   }
+  var fresh=shots[r][c]===0;
   fire(r,c);
+  if(!fresh){
+    redraw();
+    return;
+  }
   if(hitsLeft===0){
     over=true;
     msg='YOU WIN. ALL ENEMY SHIPS SUNK. CLICK TO PLAY AGAIN.';
+  } else {
+    enemyTurn();
   }
   redraw();
+  drawTheirShots();
 });
 
 redraw();
